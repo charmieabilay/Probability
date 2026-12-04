@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Probability E-Portfolio | Finite Mathematics 2</title>
+    <!-- Retro Pixel Font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* ==============================
+           MINECRAFT PIXEL THEME VARIABLES
+           ============================== */
+        :root {
+            --mc-bg: #1c1c1c;             /* Dark inventory background */
+            --mc-card: #282828;           /* Block surface */
+            --mc-border-light: #555555;   /* Pixel edge highlight */
+            --mc-border-dark: #111111;    /* Pixel edge shadow */
+            --mc-text: #ffffff;           /* White retro text */
+            --mc-muted: #aaaaaa;          /* Gray secondary text */
+            --mc-accent: #55ff55;         /* Experience green accent */
+            --mc-accent-tint: rgba(85, 255, 85, 0.15);
+            --mc-code-bg: #141414;
+            --nav-height: 74px;
+        }
+
+        /* Diamond / Blue Mode Theme */
+        [data-theme="diamond"] {
+            --mc-accent: #55ffff;
+            --mc-accent-tint: rgba(85, 255, 255, 0.15);
+        }
+
+        /* Gold Mode Theme */
+        [data-theme="gold"] {
+            --mc-accent: #ffaa00;
+            --mc-accent-tint: rgba(255, 170, 0, 0.15);
+        }
+
+        /* Redstone Mode Theme */
+        [data-theme="redstone"] {
+            --mc-accent: #ff5555;
+            --mc-accent-tint: rgba(255, 85, 85, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'VT323', monospace; /* Blocky retro body font */
+            font-size: 22px;
+            background-color: var(--mc-bg);
+            color: var(--mc-text);
+            line-height: 1.5;
+            padding-top: var(--nav-height);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Press Start 2P', monospace; /* Minecraft title font */
+            color: var(--mc-text);
+            line-height: 1.4;
+        }
+
+        /* ==============================
+           PIXELATED BORDERS & BUTTONS
+           ============================== */
+        .pixel-box {
+            background-color: var(--mc-card);
+            border: 4px solid;
+            border-color: var(--mc-border-light) var(--mc-border-dark) var(--mc-border-dark) var(--mc-border-light);
+            box-shadow: inset 2px 2px 0px rgba(255,255,255,0.1), inset -2px -2px 0px rgba(0,0,0,0.4);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .pixel-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            background-color: #373737;
+            color: #ffffff;
+            border: 3px solid;
+            border-color: #5b5b5b #151515 #151515 #5b5b5b;
+            padding: 10px 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: inset 1px 1px 0px rgba(255,255,255,0.2);
+            transition: background 0.1s;
+        }
+
+        .pixel-btn:hover {
+            background-color: #4c4c4c;
+            border-color: var(--mc-accent);
+            color: var(--mc-accent);
+        }
+
+        /* ==============================
+           SCROLL PROGRESS BAR
+           ============================== */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: #000;
+            z-index: 1200;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--mc-accent);
+            width: 0%;
+            transition: width 0.1s ease-out;
+        }
+
+        /* ==============================
+           SCROLL FADE-IN ANIMATION
+           ============================== */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            visibility: hidden;
+        }
+
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+
+        .container {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ==============================
+           NAVIGATION HEADER
+           ============================== */
+        header {
+            background-color: rgba(28, 28, 28, 0.95);
+            height: var(--nav-height);
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            border-bottom: 4px solid var(--mc-border-dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: #ffffff;
+            border: 2px solid;
+            border-color: #ffffff #000000 #000000 #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .logo-text h2 {
+            font-size: 11px;
+            color: var(--mc-text);
+        }
+
+        .logo-text span {
+            font-size: 9px;
+            color: var(--mc-accent);
+            display: block;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--mc-muted);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 8px 10px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active-link {
+            color: var(--mc-accent);
+            border-color: var(--mc-accent);
+            background: var(--mc-accent-tint);
+        }
+
+        .nav-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            background: #373737;
+            border: 2px solid;
+            border-color: #5b5b5b #151515 #151515 #5b5b5b;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--mc-accent);
+            color: var(--mc-accent);
+        }
+
+        .theme-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: var(--mc-card);
+            border: 4px solid;
+            border-color: var(--mc-border-light) var(--mc-border-dark) var(--mc-border-dark) var(--mc-border-light);
+            padding: 15px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1100;
+        }
+
+        .theme-dropdown.show {
+            display: flex;
+        }
+
+        .color-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .color-option {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            border: 2px solid #fff;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        .mobile-drawer {
+            display: none;
+            position: fixed;
+            top: var(--nav-height);
+            left: 0;
+            width: 100%;
+            background: var(--mc-card);
+            border-bottom: 4px solid var(--mc-border-dark);
+            padding: 20px;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 999;
+        }
+
+        .mobile-drawer.show {
+            display: flex;
+        }
+
+        .mobile-drawer a {
+            text-decoration: none;
+            color: var(--mc-text);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 8px;
+        }
+
+        /* ==============================
+           SECTIONS & TYPOGRAPHY
+           ============================== */
+        section {
+            padding: 70px 0;
+            border-bottom: 4px solid #111;
+        }
+
+        .section-badge {
+            display: inline-block;
+            background: var(--mc-accent-tint);
+            color: var(--mc-accent);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 6px 12px;
+            border: 2px solid var(--mc-accent);
+            margin-bottom: 16px;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+
+        .section-header h2 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: var(--mc-accent);
+        }
+
+        .section-header p {
+            color: var(--mc-muted);
+            font-size: 20px;
+        }
+
+        /* ==============================
+           WELCOME HERO SECTION
+           ============================== */
+        #welcome {
+            text-align: center;
+            padding: 80px 0;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), repeating-linear-gradient(45deg, #111, #111 10px, #1c1c1c 10px, #1c1c1c 20px);
+        }
+
+        #welcome h1 {
+            font-size: 22px;
+            margin-bottom: 16px;
+            color: var(--mc-text);
+        }
+
+        #welcome h1 span {
+            color: var(--mc-accent);
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: var(--mc-muted);
+            margin-bottom: 30px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .profile-card {
+            background: var(--mc-card);
+            border: 4px solid;
+            border-color: var(--mc-border-light) var(--mc-border-dark) var(--mc-border-dark) var(--mc-border-light);
+            padding: 20px 10px;
+            text-align: center;
+        }
+
+        .profile-photo {
+            width: 72px;
+            height: 72px;
+            border: 3px solid var(--mc-accent);
+            margin: 0 auto 12px;
+            background: #111;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .profile-photo:hover {
+            transform: scale(1.08);
+            border-color: #fff;
+        }
+
+        .profile-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            image-rendering: pixelated;
+        }
+
+        .profile-name {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            font-size: 16px;
+            color: var(--mc-muted);
+        }
+
+        /* ==============================
+           IMAGE ZOOM MODAL LIGHTBOX
+           ============================== */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .image-modal-content {
+            background: var(--mc-card);
+            border: 4px solid;
+            border-color: var(--mc-border-light) var(--mc-border-dark) var(--mc-border-dark) var(--mc-border-light);
+            padding: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            transform: scale(0.7);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .image-modal.active .image-modal-content {
+            transform: scale(1);
+        }
+
+        .image-modal img {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border: 4px solid var(--mc-accent);
+            margin-bottom: 16px;
+            image-rendering: pixelated;
+        }
+
+        .image-modal h3 {
+            font-size: 11px;
+            margin-bottom: 6px;
+        }
+
+        .image-modal p {
+            font-size: 18px;
+            color: var(--mc-muted);
+            margin-bottom: 16px;
+        }
+
+        /* ==============================
+           GRIDS & FORMULAS
+           ============================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .formula-box {
+            background-color: var(--mc-code-bg);
+            border-left: 6px solid var(--mc-accent);
+            border-top: 2px solid var(--mc-border-dark);
+            border-right: 2px solid var(--mc-border-dark);
+            border-bottom: 2px solid var(--mc-border-dark);
+            padding: 14px 18px;
+            font-family: 'VT323', monospace;
+            font-size: 24px;
+            color: var(--mc-accent);
+            margin: 14px 0 10px;
+            overflow-x: auto;
+        }
+
+        .formula-desc {
+            font-size: 20px;
+            color: var(--mc-muted);
+            margin-bottom: 20px;
+        }
+
+        .goals-list {
+            list-style: none;
+        }
+
+        .goals-list li {
+            position: relative;
+            padding-left: 35px;
+            margin-bottom: 14px;
+        }
+
+        .goals-list li::before {
+            content: "■";
+            position: absolute;
+            left: 0;
+            color: var(--mc-accent);
+            font-size: 20px;
+        }
+
+        .step-list {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .step-list li {
+            margin-bottom: 8px;
+        }
+
+        /* ==============================
+           VIDEOS
+           ============================== */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .video-card {
+            background: var(--mc-card);
+            border: 4px solid;
+            border-color: var(--mc-border-light) var(--mc-border-dark) var(--mc-border-dark) var(--mc-border-light);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .video-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .video-body h4 {
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .video-credit {
+            margin-top: auto;
+            font-size: 18px;
+            color: var(--mc-accent);
+        }
+
+        /* ==============================
+           DIAGRAM & QUIZ
+           ============================== */
+        .diagram-container {
+            background: var(--mc-code-bg);
+            border: 4px solid;
+            border-color: var(--mc-border-dark) var(--mc-border-light) var(--mc-border-light) var(--mc-border-dark);
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .quiz-card {
+            background: var(--mc-bg);
+            border: 3px solid;
+            border-color: var(--mc-border-dark) var(--mc-border-light) var(--mc-border-light) var(--mc-border-dark);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .quiz-answer {
+            display: none;
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--mc-card);
+            border-left: 4px solid var(--mc-accent);
+        }
+
+        .quiz-answer.show {
+            display: block;
+        }
+
+        /* ==============================
+           REFLECTION & FOOTER
+           ============================== */
+        .reflection-box {
+            background: var(--mc-card);
+            border: 4px solid;
+            border-color: var(--mc-border-light) var(--mc-border-dark) var(--mc-border-dark) var(--mc-border-light);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .reflection-box h3 {
+            font-size: 12px;
+            color: var(--mc-accent);
+            margin-bottom: 14px;
+        }
+
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            color: var(--mc-muted);
+            font-size: 18px;
+            background: #111;
+        }
+
+        @media (max-width: 920px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: flex; }
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 700px) {
+            #welcome h1 { font-size: 14px; }
+            .profile-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-2 { grid-template-columns: 1fr; }
+            .quiz-header { flex-direction: column; }
+        }
+    </style>
+</head>
+<body data-theme="default">
+
+    <!-- Scroll Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="scrollProgress"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <div class="nav-container">
+            <a href="#welcome" class="logo-area">
+                <div class="logo-icon" style="font-family:'Press Start 2P'; font-size:12px; font-weight:bold; color: #000;">P(x)</div>
+                <div class="logo-text">
+                    <h2>Probability</h2>
+                    <span>E-Portfolio</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav -->
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#welcome">Welcome</a></li>
+                <li><a href="#starting">Start</a></li>
+                <li><a href="#discoveries">Discoveries</a></li>
+                <li><a href="#artifacts">Artifacts</a></li>
+                <li><a href="#challenges">Challenges</a></li>
+                <li><a href="#beyond">Beyond</a></li>
+                <li><a href="#reflection">Reflection</a></li>
+            </ul>
+
+            <!-- Controls -->
+            <div class="nav-right-controls">
+                <!-- Theme Picker Button -->
+                <div style="position: relative;">
+                    <button class="icon-btn" id="themePickerBtn" title="Color Mode">🎨</button>
+                    <div class="theme-dropdown" id="themeDropdown">
+                        <span style="font-family:'Press Start 2P'; font-size:8px; color:var(--mc-muted);">CHOOSE THEME</span>
+                        <div class="color-row">
+                            <div class="color-option" style="background:#55ff55;" onclick="setTheme('default', '#55ff55')"></div>
+                            <div class="color-option" style="background:#55ffff;" onclick="setTheme('diamond', '#55ffff')"></div>
+                            <div class="color-option" style="background:#ffaa00;" onclick="setTheme('gold', '#ffaa00')"></div>
+                            <div class="color-option" style="background:#ff5555;" onclick="setTheme('redstone', '#ff5555')"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#video-archive" class="pixel-btn" style="text-decoration:none;">Videos</a>
+                <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer">
+        <a href="#welcome" onclick="closeMobileMenu()">Welcome</a>
+        <a href="#starting" onclick="closeMobileMenu()">Starting Point</a>
+        <a href="#discoveries" onclick="closeMobileMenu()">Discoveries</a>
+        <a href="#artifacts" onclick="closeMobileMenu()">Artifacts</a>
+        <a href="#challenges" onclick="closeMobileMenu()">Challenges</a>
+        <a href="#beyond" onclick="closeMobileMenu()">Beyond</a>
+        <a href="#reflection" onclick="closeMobileMenu()">Reflection</a>
+    </div>
+
+    <!-- SECTION 1: WELCOME HERO -->
+    <section id="welcome">
+        <div class="container">
+            <span class="section-badge">FINITE MATHEMATICS 2</span>
+            <h1>Welcome to our <span>Math Journey</span></h1>
+            <p class="hero-subtitle">Topic: Probability — Addition, Complements, Conditionals &amp; Bayes' Rule</p>
+
+            <div class="pixel-box" style="text-align: left;">
+                <h3 style="font-size: 11px; color: var(--mc-accent); margin-bottom: 10px;">PORTFOLIO OVERVIEW</h3>
+                <p>Welcome to our blocky digital portfolio! As students of Finite Mathematics 2, we are exploring the world of <strong>Probability</strong>—the mathematics of chance and uncertainty. This website archives our learning journey, showcasing how we moved from basic curiosity to mastering complex rules and their real-world applications.</p>
+            </div>
+
+            <h3 style="font-size: 11px; margin: 30px 0 15px;">THE "PROBABILITY PIONEERS" SQUAD</h3>
+            <div class="profile-grid">
+                <div class="profile-card">
+                    <div class="profile-photo" onclick="openImageModal('abilay.png', 'Charmie Abilay', 'Group member')">
+                        <img src="abilay.png" alt="Member 1">
+                    </div>
+                    <div class="profile-name">Charmie Abilay</div>
+                    <div class="profile-role">Group member</div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-photo" onclick="openImageModal('N.jpeg', 'Norhanah Maruhom', 'Group member')">
+                        <img src="N.jpeg" alt="Member 2">
+                    </div>
+                    <div class="profile-name">Norhanah Maruhom</div>
+                    <div class="profile-role">Group member</div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-photo" onclick="openImageModal('R.jpg', 'Ramjie Quisado', 'Group member')">
+                        <img src="R.jpg" alt="Member 3">
+                    </div>
+                    <div class="profile-name">Ramjie Quisado</div>
+                    <div class="profile-role">Group member</div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-photo" onclick="openImageModal('S.jpg', 'Red Lyle Songalia', 'Group member')">
+                        <img src="S.jpg" alt="Member 4">
+                    </div>
+                    <div class="profile-name">Red Lyle Songalia</div>
+                    <div class="profile-role">Group member</div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-photo" onclick="openImageModal('T.jpg', 'Jescene Tabudlong', 'Group member')">
+                        <img src="T.jpg" alt="Member 5">
+                    </div>
+                    <div class="profile-name">Jescene Tabudlong</div>
+                    <div class="profile-role">Group member</div>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-photo" onclick="openImageModal('C.jpeg', 'Clownie Segovia', 'Group member')">
+                        <img src="C.jpeg" alt="Member 6">
+                    </div>
+                    <div class="profile-name">Clownie Segovia</div>
+                    <div class="profile-role">Group member</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: STARTING POINT -->
+    <section id="starting" class="fade-in-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">SECTION 02</span>
+                <h2>Our Starting Point</h2>
+                <p>Pre-assessment, initial understanding, and goals.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="pixel-box">
+                    <h4 style="font-size: 10px; color: var(--mc-accent); margin-bottom: 10px;">INITIAL UNDERSTANDING</h4>
+                    <p>Before this deep dive, our group had a basic grasp of simple coin flips and dice. We knew probabilities ranged from 0 to 1, but we used brute-force counting rather than systematic formulas. Terms like Bayes' Rule were unfamiliar territory.</p>
+                </div>
+                <div class="pixel-box">
+                    <h4 style="font-size: 10px; color: var(--mc-accent); margin-bottom: 10px;">EXPECTATIONS</h4>
+                    <p>We expected probability to be counter-intuitive. Our core question was: <em>How do we know when to apply specific rules and translate real-world scenarios into mathematical models?</em></p>
+                </div>
+            </div>
+
+            <div class="pixel-box" style="margin-top: 24px;">
+                <h3 style="font-size: 11px; margin-bottom: 14px;">THREE LEARNING GOALS</h3>
+                <ul class="goals-list">
+                    <li><strong>Goal 1:</strong> Apply Addition and Complement rules to solve combined event scenarios.</li>
+                    <li><strong>Goal 2:</strong> Master Conditional Probability and distinguish dependent vs. independent events.</li>
+                    <li><strong>Goal 3:</strong> Understand and apply Bayes' Rule as a tool for updating probabilities based on new evidence.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: MATHEMATICAL DISCOVERIES -->
+    <section id="discoveries" class="fade-in-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">SECTION 03</span>
+                <h2>Mathematical Discoveries</h2>
+                <p>Rules, formulas, worked examples, and video lessons.</p>
+            </div>
+
+            <div class="pixel-box">
+                <h3 style="font-size: 11px; margin-bottom: 14px;">PROBABILITY RULES &amp; FORMULAS</h3>
+                
+                <h4 style="font-size: 10px; color: var(--mc-accent);">A. Range &amp; Complements</h4>
+                <div class="formula-box">0 ≤ P(A) ≤ 1</div>
+                <p class="formula-desc">Establishes that the probability of any event always falls between 0 (impossible) and 1 (certain).</p>
+                
+                <div class="formula-box">P(Aᶜ) = 1 - P(A)</div>
+                <p class="formula-desc">Calculates the probability of the complement—meaning the chance that event A does <em>not</em> happen.</p>
+
+                <h4 style="font-size: 10px; color: var(--mc-accent);">B. Addition Rule</h4>
+                <div class="formula-box">P(A ∪ B) = P(A) + P(B) - P(A ∩ B)</div>
+                <p class="formula-desc">Finds the probability that either Event A or Event B occurs, subtracting their intersection to prevent double-counting.</p>
+
+                <h4 style="font-size: 10px; color: var(--mc-accent);">C. Conditional Probability</h4>
+                <div class="formula-box">P(A|B) = P(A ∩ B) / P(B)</div>
+                <p class="formula-desc">Measures the likelihood of Event A occurring given that Event B has already happened, restricting the sample space.</p>
+
+                <h4 style="font-size: 10px; color: var(--mc-accent);">D. Bayes' Rule</h4>
+                <div class="formula-box">P(A|B) = [P(B|A) × P(A)] / P(B)</div>
+                <p class="formula-desc">A powerful formula used to update the probability of a hypothesis (A) as new evidence (B) becomes available.</p>
+            </div>
+
+            <!-- Worked Examples -->
+            <div class="pixel-box">
+                <span style="font-family:'Press Start 2P'; font-size:8px; background:var(--mc-accent); color:#000; padding:3px 6px;">EXAMPLE 1</span>
+                <h3 style="font-size: 11px; margin-top: 10px;">Addition Rule &amp; Complements</h3>
+                <p>In a class of 40 students, 25 like Stats (S), 15 like Probability (P), and 5 like both. Find P(S ∪ P) and P(Neither).</p>
+                <ol class="step-list">
+                    <li><strong>P(S ∪ P):</strong> (25/40) + (15/40) - (5/40) = 35/40 = <strong>7/8 (87.5%)</strong></li>
+                    <li><strong>P(Neither):</strong> 1 - (35/40) = 5/40 = <strong>1/8 (12.5%)</strong></li>
+                </ol>
+            </div>
+
+            <div class="pixel-box">
+                <span style="font-family:'Press Start 2P'; font-size:8px; background:var(--mc-accent); color:#000; padding:3px 6px;">EXAMPLE 2 &amp; 3</span>
+                <h3 style="font-size: 11px; margin-top: 10px;">Bayes' Rule &amp; Conditionals</h3>
+                <p>Tested via medical diagnostics and multi-machine defect analysis. Using the Law of Total Probability to find posterior probabilities like P(C|Def) = 0.01 / 0.037 ≈ <strong>27.03%</strong>.</p>
+            </div>
+
+            <!-- Video Archive -->
+            <div class="pixel-box" id="video-archive">
+                <h3 style="font-size: 11px; margin-bottom: 14px;">DISCOVERY VIDEOS</h3>
+                <div class="video-grid">
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/Hqbbyh5OEtc" allowfullscreen></iframe>
+                        </div>
+                        <div class="video-body">
+                            <h4 style="font-family:'Press Start 2P';">1. Intro to Finite Math</h4>
+                            <p class="video-credit">YouTube Lesson</p>
+                        </div>
+                    </div>
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/94AmzeR9n2w" allowfullscreen></iframe>
+                        </div>
+                        <div class="video-body">
+                            <h4 style="font-family:'Press Start 2P';">2. Bayes &amp; Trees</h4>
+                            <p class="video-credit">YouTube Lesson</p>
+                        </div>
+                    </div>
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/sqDVrXq_eh0" allowfullscreen></iframe>
+                        </div>
+                        <div class="video-body">
+                            <h4 style="font-family:'Press Start 2P';">3. Visualizing Bayes</h4>
+                            <p class="video-credit">YouTube Lesson</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: LEARNING ARTIFACTS -->
+    <section id="artifacts" class="fade-in-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">SECTION 04</span>
+                <h2>Learning Artifacts</h2>
+                <p>3-Set Venn Diagram survey problem and practice question bank.</p>
+            </div>
+
+            <div class="pixel-box">
+                <h3 style="font-size: 11px; margin-bottom: 10px;">ARTIFACT 1: 3-SET VENN DIAGRAM</h3>
+                <p><strong>Survey Problem:</strong> Math = 35, Science = 20, English = 25, Math&amp;Science = 8, Math&amp;English = 6, Science&amp;English = 5, All Three = 3, Dislike All = 5.</p>
+                <p><strong>Total Surveyed = 69</strong> (Calculated via Inclusion-Exclusion and region subtraction).</p>
+                
+                <div class="diagram-container">
+                    <svg viewBox="0 0 600 360" width="100%" style="max-width: 560px; height: auto;">
+                        <rect x="10" y="10" width="580" height="340" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="5"/>
+                        <text x="25" y="35" fill="#aaa" font-size="16">Sample Space S (Total = 69)</text>
+                        
+                        <!-- Circles A, B, C -->
+                        <circle cx="220" cy="140" r="90" fill="none" stroke="#55ff55" stroke-width="3" opacity="0.8"/>
+                        <circle cx="380" cy="140" r="90" fill="none" stroke="#55ffff" stroke-width="3" opacity="0.8"/>
+                        <circle cx="300" cy="230" r="90" fill="none" stroke="#ffaa00" stroke-width="3" opacity="0.8"/>
+                        
+                        <text x="130" y="70" fill="#55ff55" font-size="18">Math(35)</text>
+                        <text x="420" y="70" fill="#55ffff" font-size="18">Science(20)</text>
+                        <text x="320" y="340" fill="#ffaa00" font-size="18">English(25)</text>
+
+                        <!-- Region numbers -->
+                        <text x="180" y="130" fill="#fff" font-size="20">24</text>
+                        <text x="400" y="130" fill="#fff" font-size="20">10</text>
+                        <text x="300" y="275" fill="#fff" font-size="20">17</text>
+                        <text x="300" y="115" fill="#fff" font-size="20">5</text>
+                        <text x="240" y="195" fill="#fff" font-size="20">3</text>
+                        <text x="355" y="195" fill="#fff" font-size="20">2</text>
+                        <text x="300" y="175" fill="#ff5555" font-size="22" font-weight="bold">3</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Practice Questions -->
+            <div class="pixel-box">
+                <h3 style="font-size: 11px; margin-bottom: 14px;">PRACTICE QUESTION BANK</h3>
+                
+                <div class="quiz-card">
+                    <div class="quiz-header">
+                        <p><strong>Q1:</strong> Standard deck draw. Probability of Queen OR Spade?</p>
+                        <button class="pixel-btn" onclick="toggleQuiz('ans1', this)">Show</button>
+                    </div>
+                    <div class="quiz-answer" id="ans1">
+                        <p>P(Q ∪ S) = 4/52 + 13/52 - 1/52 = <strong>4/13</strong>.</p>
+                    </div>
+                </div>
+
+                 <div class="quiz-card">
+                    <div class="quiz-header">
+                        <p><strong>Q2:</strong> Rolling a die, what is the probability of getting an even number?</p>
+                        <button class="pixel-btn" onclick="toggleQuiz('ans2', this)">Show</button>
+                    </div>
+                    <div class="quiz-answer" id="ans2">
+                        <p>P(even) = 3/6 = <strong>1/2</strong>.</p>
+                    </div>
+                </div> 
+                            
+                 <div class="quiz-card">
+                    <div class="quiz-header">
+                        <p><strong>Q3:</strong> in a box of 100 items, 20 are defective. What is the probability of selecting a defective item?</p>
+                        <button class="pixel-btn" onclick="toggleQuiz('ans3', this)">Show</button>
+                    </div>
+                    <div class="quiz-answer" id="ans3">
+                        <p>P(defective) = 20/100 = <strong>1/5</strong>.</p>
+                    </div>
+                </div>
+
+                 <div class="quiz-card">
+                    <div class="quiz-header">
+                        <p><strong>Q4:</strong> A 10 student like math and 10 like science. What is the probability of selecting a student who likes either math or science?</p>
+                        <button class="pixel-btn" onclick="toggleQuiz('ans4', this)">Show</button>
+                    </div>
+                    <div class="quiz-answer" id="ans4">
+                        <p>P(math ∪ science) = 10/20 + 10/20 - 0/20 = <strong>1/2</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="quiz-card">
+                    <div class="quiz-header">
+                        <p><strong>Q5:</strong> Conditional probability iPhone given MacBook?</p>
+                        <button class="pixel-btn" onclick="toggleQuiz('ans5', this)">Show</button>
+                    </div>
+                    <div class="quiz-answer" id="ans5">
+                        <p>P(I|M) = P(I ∩ M) / P(M) = 0.25 / 0.40 = <strong>0.625 (62.5%)</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: CHALLENGES -->
+    <section id="challenges" class="fade-in-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">SECTION 05</span>
+                <h2>Challenges &amp; Breakthroughs</h2>
+                <p>Hurdles and aha! moments.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="pixel-box">
+                    <h4 style="font-size: 10px; color: var(--mc-accent); margin-bottom: 10px;">CHALLENGES</h4>
+                    <p>Differentiating P(A|B) from P(B|A) in Bayes' Rule word problems was tough. It was also hard initially to grasp how conditional probability alters the denominator space.</p>
+                </div>
+                <div class="pixel-box">
+                    <h4 style="font-size: 10px; color: var(--mc-accent); margin-bottom: 10px;">BREAKTHROUGHS</h4>
+                    <p>Using Venn diagrams and tree branches before tackling formulas made the abstract logic concrete. Collaboration allowed team members to share visual perspectives.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: BEYOND THE CLASSROOM -->
+    <section id="beyond" class="fade-in-section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">SECTION 06</span>
+                <h2>Mathematics Beyond the Classroom</h2>
+                <p>Real-world applications.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="pixel-box">
+                    <h4 style="font-size: 10px; color: var(--mc-accent); margin-bottom: 10px;">MEDICAL SCREENING</h4>
+                    <p>Bayes' Rule helps determine whether a patient actually has a rare disease given a positive screening test result, accounting for false positives and test accuracy.</p>
+                </div>
+                <div class="pixel-box">
+                    <h4 style="font-size: 10px; color: var(--mc-accent); margin-bottom: 10px;">SPAM FILTERS</h4>
+                    <p>Email clients use Bayesian classifiers to evaluate word frequencies and continuously update prior beliefs to catch spam.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: REFLECTION -->
+    <section id="reflection" class="fade-in-section" style="border-bottom:none;">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">SECTION 07</span>
+                <h2>Growth &amp; Final Reflection</h2>
+                <p>Collective takeaways.</p>
+            </div>
+
+            <div class="reflection-box">
+                <h3>GROUP REFLECTION</h3>
+                <p>Our journey through Finite Mathematics 2 probability has transformed our understanding of risk and uncertainty. Moving from simple counting games to Bayes' Rule gave us powerful tools for updating beliefs with new evidence. Collaboration helped us push past roadblocks, and we are confident these probabilistic frameworks will serve us well in future studies and careers.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Image Zoom Modal Lightbox -->
+    <div class="image-modal" id="imageModal" onclick="closeImageModal()">
+        <div class="image-modal-content" onclick="event.stopPropagation()">
+            <img id="modalImg" src="" alt="Zoomed Member">
+            <h3 id="modalName"></h3>
+            <p id="modalRole"></p>
+            <button class="pixel-btn" onclick="closeImageModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p><strong>Minecraft Probability E-Portfolio</strong> • Probability Pioneers Group</p>
+            <p style="font-size: 14px; margin-top: 6px;">"Uncertainty is the only certainty there is, and knowing how to live with insecurity is the only security."</p>
+            <p style="font-size: 14px; margin-top: 6px;">— John Allen Paulos</p>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        /* Scroll Progress Bar */
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('scrollProgress').style.width = (scrollTop / docHeight) * 100 + '%';
+        });
+
+        /* Theme Switcher */
+        const themeBtn = document.getElementById('themePickerBtn');
+        const themeDropdown = document.getElementById('themeDropdown');
+
+        themeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            themeDropdown.classList.toggle('show');
+        });
+
+        window.addEventListener('click', () => {
+            themeDropdown.classList.remove('show');
+        });
+
+        function setTheme(themeName, colorHex) {
+            document.body.setAttribute('data-theme', themeName);
+            document.documentElement.style.setProperty('--mc-accent', colorHex);
+            document.documentElement.style.setProperty('--mc-accent-tint', colorHex + '26');
+            themeDropdown.classList.remove('show');
+        }
+
+        /* Mobile Menu */
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileDrawer = document.getElementById('mobileDrawer');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileDrawer.classList.toggle('show');
+        });
+
+        function closeMobileMenu() {
+            mobileDrawer.classList.remove('show');
+        }
+
+        /* Image Zoom Lightbox Functions */
+        function openImageModal(imgSrc, name, role) {
+            const modal = document.getElementById('imageModal');
+            document.getElementById('modalImg').src = imgSrc;
+            document.getElementById('modalName').textContent = name;
+            document.getElementById('modalRole').textContent = role;
+            modal.classList.add('active');
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('active');
+        }
+
+        /* Quiz Toggle */
+        function toggleQuiz(ansId, btn) {
+            const ans = document.getElementById(ansId);
+            if(ans.classList.contains('show')) {
+                ans.classList.remove('show');
+                btn.textContent = "Show";
+            } else {
+                ans.classList.add('show');
+                btn.textContent = "Hide";
+            }
+        }
+
+        /* Scroll Fade-In Observer */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                } else {
+                    entry.target.classList.remove('is-visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-section').forEach(sec => observer.observe(sec));
+    </script>
+</body>
+</html>
